@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BWR Darlehen üben</title>
+<meta name="claude:search" content="Ein Lern- und Übungstool für BWR: Fälligkeitsdarlehen, Ratendarlehen und Annuitätendarlehen mit Tilgungsplan-Tabelle. Man trägt Schulden, Zinsen, Tilgung, Annuität und Restschuld selbst ein und bekommt sofort Rückmeldung, ob es richtig ist, samt Rechenweg und einfacher Erklärung. Aufgaben lassen sich als Foto oder Text hochladen und vom Assistenten auslesen. Ähnlich einem Tilgungsplan-Rechner oder Nachhilfe-Arbeitsblatt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mute:light-dark(#5a6170,#9aa3b2);
+--line:light-dark(#d9dde4,#2a303b);--soft:light-dark(#f3f5f8,#171b22);
+--blue:light-dark(#0b4f8a,#6fb0ee);--band:#0b4f8a;--red:light-dark(#c1121f,#ff6b74);
+--ok:light-dark(#1b7f4c,#5fd39a);--warn:light-dark(#a86200,#f0b252);
+--okbg:light-dark(#e8f6ee,#12301f);--badbg:light-dark(#fdecee,#3a1418);--warnbg:light-dark(#fff4e0,#3a2a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 14px;min-height:44px}
+button:hover{border-color:var(--blue)}
+button.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0f1217);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--band);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header .wrap{padding-top:22px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 6px;font-weight:700}
+header p{margin:0 0 18px;color:#cfe2f5;max-width:62ch}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600;background:rgba(255,255,255,.1)}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;padding-top:24px;padding-bottom:48px}
+@media(max-width:980px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:24px;line-height:1.15;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px}
+.params{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
+.params label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.params input{width:150px;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+.lead{margin:0 0 14px;max-width:70ch}
+.lead b{color:var(--blue)}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:right;vertical-align:middle}
+th{font-size:13px;font-weight:600;color:var(--mute);line-height:1.25;cursor:pointer}
+th:first-child,td:first-child{text-align:center;width:46px;color:var(--mute)}
+th small{display:block;color:var(--blue);font-weight:400}
+td input{width:100%;text-align:right;padding:9px 8px;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);font-size:16px;min-height:44px;font-variant-numeric:tabular-nums}
+td input.ok{border-color:var(--ok);background:var(--okbg)}
+td input.bad{border-color:var(--red);background:var(--badbg)}
+td input.folge{border-color:var(--warn);background:var(--warnbg)}
+td input.fixed{border-style:dashed;color:var(--mute)}
+tr.cur td:first-child{color:var(--blue);font-weight:700}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.score{font-weight:600;margin-left:auto;align-self:center}
+.how{border:2px solid var(--blue);border-radius:12px;padding:16px 18px;margin-top:6px}
+.how .f{font-size:15px;color:var(--mute)}
+.how .calc{font-size:20px;margin:6px 0;font-variant-numeric:tabular-nums}
+.how .res{color:var(--blue);font-weight:700}
+.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px}
+.steps li{counter-increment:s;padding:10px 12px 10px 48px;position:relative;background:var(--soft);border-radius:10px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:9px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:light-dark(#fff,#0f1217);display:grid;place-items:center;font-weight:700;font-size:14px}
+.steps code{font-family:inherit;font-weight:600}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.bars{display:grid;gap:6px;margin-top:8px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 110px;gap:8px;align-items:center;font-size:14px}
+.bar .t{display:flex;height:22px;border-radius:4px;overflow:hidden;background:var(--soft)}
+.bar .z{background:var(--red)}.bar .ti{background:var(--blue)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.key{font-size:14px;color:var(--mute)}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+aside{display:grid;gap:22px;align-content:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px}
+.feed{display:grid;gap:10px;max-height:460px;overflow:auto;margin-top:8px}
+.msg{border-left:4px solid var(--line);padding:8px 12px;background:var(--soft);border-radius:0 10px 10px 0;font-size:15px}
+.msg.ok{border-color:var(--ok)}.msg.bad{border-color:var(--red)}.msg.folge{border-color:var(--warn)}.msg.ai{border-color:var(--blue)}
+.msg b{display:block;margin-bottom:2px}
+.msg .r{white-space:pre-wrap}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--mute);display:block;cursor:pointer}
+.drop.over{border-color:var(--blue);color:var(--blue)}
+.drop input{display:none}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);font-size:16px;margin-top:10px}
+.tasks{display:grid;gap:8px;margin-top:10px}
+.task{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;text-align:left;background:var(--bg)}
+.task.on{border-color:var(--blue);border-width:2px}
+.task img,.task .ph{width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--soft)}
+.task small{color:var(--mute);display:block}
+.task .x{min-height:36px;padding:4px 10px}
+.preview{margin-top:10px}
+.preview img{max-width:100%;border-radius:10px;border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.ask{display:flex;gap:8px;margin-top:10px}
+.ask input{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:var(--bg);min-height:44px;font-size:16px}
+@media(prefers-reduced-motion:no-preference){td input{transition:background .2s,border-color .2s}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>BWR Darlehen üben</h1>
+  <p>Trag deine Zahlen in den Tilgungsplan ein. Der Assistent sagt sofort, ob es stimmt – und wenn nicht, wie es richtig geht.</p>
+  <nav id="nav">
+   <a href="#faellig" data-t="faellig">Fälligkeitsdarlehen</a>
+   <a href="#raten" data-t="raten">Ratendarlehen</a>
+   <a href="#annuitaet" data-t="annuitaet">Annuitätendarlehen</a>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <section>
+  <h2 id="title">Ratendarlehen</h2>
+  <p class="lead" id="lead"></p>
+  <div class="params">
+   <label>Darlehenshöhe (€)<input id="pK" inputmode="decimal"></label>
+   <label>Zinssatz (%)<input id="pP" inputmode="decimal"></label>
+   <label>Laufzeit (Jahre)<input id="pN" inputmode="numeric"></label>
+   <label id="annLbl">Annuität (€) – falls gegeben<input id="pR" inputmode="decimal" placeholder="wird berechnet"></label>
+  </div>
+  <div class="scroll"><table id="tbl"></table></div>
+  <div class="tools">
+   <button class="pri" id="bCheck">Alles prüfen</button>
+   <button id="bHint">Nächster Schritt</button>
+   <button id="bSolve">Lösung zeigen</button>
+   <button id="bClear">Tabelle leeren</button>
+   <span class="score" id="score"></span>
+  </div>
+  <div class="how" id="how"></div>
+  <ol class="steps" id="steps"></ol>
+  <details id="sumBox">
+   <summary>Übersicht: So setzt sich jede Rate zusammen (verrät die Lösung)</summary>
+   <p class="key"><i style="background:var(--red)"></i>Zinsen<i style="background:var(--blue)"></i>Tilgung</p>
+   <div class="bars" id="bars"></div>
+   <p id="totals"></p>
+  </details>
+ </section>
+
+ <aside>
+  <div class="card">
+   <h3>Assistent</h3>
+   <div class="feed" id="feed"></div>
+   <form class="ask" id="askF">
+    <input id="askQ" placeholder="Frag z. B.: Warum sinken die Zinsen?" aria-label="Frage an den Assistenten">
+    <button class="pri" id="askB">Fragen</button>
+   </form>
+   <p class="note" id="aiNote">Die Prüfung läuft direkt im Tool. Für freie Fragen und das Auslesen von Fotos wird Claude gefragt.</p>
+  </div>
+
+  <div class="card">
+   <h3>Aufgaben hochladen</h3>
+   <label class="drop" id="drop">Foto oder Screenshot einer Aufgabe hier ablegen oder <u>auswählen</u>
+    <input type="file" id="file" accept="image/*" multiple>
+   </label>
+   <textarea id="taskText" placeholder="…oder Aufgabentext einfügen, z. B. „Ein Ratendarlehen über 90.000 € zu 7,5 % mit 6 Jahren Laufzeit…“"></textarea>
+   <div class="row">
+    <button id="bText">Text übernehmen</button>
+   </div>
+   <div class="preview" id="preview"></div>
+   <div class="tasks" id="tasks"></div>
+  </div>
+ </aside>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r2=x=>Math.round(x*100)/100;
+const fmt=x=>x==null||isNaN(x)?'–':x.toLocaleString('de-DE',{maximumFractionDigits:2});
+const eur=x=>fmt(x)+' €';
+const parse=s=>{
+ s=String(s??'').replace(/[€\s]/g,'').replace(/eur(o)?/i,'');
+ if(!s)return null;
+ if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');
+ else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');
+ const v=parseFloat(s);return isNaN(v)?null:v};
+
+const COLS=[
+ {k:'A',n:'Schulden am Anfang vom Jahr'},
+ {k:'Z',n:'Zinsen'},
+ {k:'T',n:'Tilgung'},
+ {k:'R',n:'Annuität'},
+ {k:'E',n:'Schulden am Ende vom Jahr'}];
+
+const TYPES={
+ faellig:{name:'Fälligkeitsdarlehen',
+  lead:'Du zahlst <b>jedes Jahr nur Zinsen</b>. Die ganze Schuld wird erst <b>im letzten Jahr auf einmal</b> zurückgezahlt (getilgt).',
+  steps:['Darlehenshöhe in <code>jede</code> Zeile „Schulden am Anfang“ eintragen – sie ändert sich nicht.',
+   'Zinsen = Schulden am Anfang <code>×</code> Zinssatz. Jedes Jahr gleich.',
+   'Tilgung = 0 €. Nur im letzten Jahr: Tilgung = ganze Darlehenshöhe.',
+   'Annuität = Zinsen <code>+</code> Tilgung.',
+   'Schulden am Ende = Schulden am Anfang <code>−</code> Tilgung. Am Ende steht 0.']},
+ raten:{name:'Ratendarlehen',
+  lead:'Die <b>Tilgung ist jedes Jahr gleich</b>. Weil die Schulden sinken, werden die <b>Zinsen und die Annuität jedes Jahr kleiner</b>.',
+  steps:['Darlehenshöhe im 1. Jahr bei „Schulden am Anfang“ eintragen.',
+   'Tilgung = Darlehenshöhe <code>÷</code> Laufzeit. Jedes Jahr gleich.',
+   'Zinsen = Schulden am Anfang vom Jahr <code>×</code> Zinssatz.',
+   'Annuität = Zinsen <code>+</code> Tilgung.',
+   'Schulden am Ende = Schulden am Anfang <code>−</code> Tilgung. Das ist der Anfang vom nächsten Jahr.']},
+ annuitaet:{name:'Annuitätendarlehen',
+  lead:'Die <b>Annuität (Rate) bleibt jedes Jahr gleich</b>. Die Zinsen werden kleiner, dafür wird die <b>Tilgung jedes Jahr größer</b>.',
+  steps:['Annuität in jede Zeile und die Darlehenshöhe im 1. Jahr bei „Schulden am Anfang“ eintragen.',
+   'Zinsen = Schulden am Anfang vom Jahr <code>×</code> Zinssatz.',
+   'Tilgung = Annuität <code>−</code> Zinsen.',
+   'Schulden am Ende = Schulden am Anfang <code>−</code> Tilgung. Das ist der Anfang vom nächsten Jahr.',
+   'Im letzten Jahr wird genau die Restschuld getilgt (wegen Rundung kann die letzte Rate etwas abweichen).']}};
+
+// ---------- state ----------
+const blank=()=>({K:'90.000',P:'7,5',N:'6',R:'',cells:{}});
+let S={type:'raten',p:{faellig:blank(),raten:blank(),annuitaet:{...blank(),R:'19.174'}},tasks:[],cur:null,feed:[],focus:null};
+S.p.raten.cells={'1A':'90.000','1Z':'6750','1T':'15.000','1R':'21750','1E':'75.000','2A':'75.000','2Z':'5625'};
+try{const ls=JSON.parse(localStorage.getItem('bwr-darlehen')||'null');if(ls)S={...S,...ls}}catch(e){}
+const save=()=>{try{localStorage.setItem('bwr-darlehen',JSON.stringify(S))}catch(e){try{localStorage.setItem('bwr-darlehen',JSON.stringify({...S,tasks:S.tasks.map(t=>({...t,img:null}))}))}catch(e2){}}};
+
+const P=()=>S.p[S.type];
+const params=()=>{const p=P();return{K:parse(p.K)||0,p:parse(p.P)||0,n:Math.max(1,Math.min(40,Math.round(parse(p.N)||1))),R:parse(p.R)}};
+const annuity=(K,p,n)=>{const i=p/100;if(!i)return Math.round(K/n);const q=1+i,qn=q**n;return Math.round(K*qn*i/(qn-1))};
+
+function solve(type,{K,p,n,R}){
+ const i=p/100,rows=[];let A=K;
+ const Rfix=type==='annuitaet'?(R>0?R:annuity(K,p,n)):null;
+ for(let y=1;y<=n;y++){
+  const Z=r2(A*i);let T;
+  if(type==='faellig')T=y===n?A:0;
+  else if(type==='raten')T=y===n?A:r2(K/n);
+  else T=y===n?A:r2(Math.min(A,Rfix-Z));
+  const Rv=r2(Z+T),E=r2(A-T);
+  rows.push({A,Z,T,R:Rv,E});A=E}
+ return{rows,Rfix}}
+
+const val=(y,k)=>parse(P().cells[y+k]);
+const near=(a,b)=>a!=null&&b!=null&&isFinite(b)&&Math.abs(a-b)<=1;
+
+// ---------- explanation of one cell ----------
+function explain(y,k,sol,pr){
+ const c=sol.rows[y-1],prev=sol.rows[y-2],{K,p,n}=pr,t=S.type;
+ const pd=fmt(p)+' %',dec=fmt(p/100);
+ switch(k){
+  case'A':return y===1
+   ?{f:'Im 1. Jahr: Schulden am Anfang = Darlehenshöhe',c:`${eur(K)}`,v:c.A}
+   :t==='faellig'
+   ?{f:'Beim Fälligkeitsdarlehen bleibt die Schuld gleich, bis sie am Ende getilgt wird',c:`Schulden am Ende von Jahr ${y-1}`,v:c.A}
+   :{f:`Schulden am Anfang = Schulden am Ende vom Vorjahr (Jahr ${y-1})`,c:`Übertrag aus Jahr ${y-1}`,v:c.A};
+  case'Z':return{f:'Zinsen = Schulden am Anfang vom Jahr × Zinssatz',c:`${eur(c.A)} × ${pd}  (= ${fmt(c.A)} × ${dec})`,v:c.Z};
+  case'T':
+   if(t==='faellig')return y<n?{f:'Beim Fälligkeitsdarlehen wird erst im letzten Jahr getilgt',c:'Tilgung in diesem Jahr',v:0}:{f:'Letztes Jahr: die ganze Schuld wird auf einmal getilgt',c:`Tilgung = Darlehenshöhe = ${eur(K)}`,v:c.T};
+   if(t==='raten')return y<n||near(c.T,r2(K/n))?{f:'Tilgung = Darlehenshöhe ÷ Laufzeit (jedes Jahr gleich)',c:`${eur(K)} ÷ ${n}`,v:c.T}:{f:'Letztes Jahr: die restliche Schuld wird getilgt (Rundung)',c:`Tilgung = ${eur(c.A)}`,v:c.T};
+   return y<n?{f:'Tilgung = Annuität − Zinsen',c:`${eur(sol.Rfix)} − ${eur(c.Z)}`,v:c.T}:{f:'Letztes Jahr: genau die Restschuld tilgen',c:`Tilgung = Schulden am Anfang = ${eur(c.A)}`,v:c.T};
+  case'R':
+   if(t==='annuitaet'&&y<n)return{f:'Die Annuität ist gegeben und bleibt jedes Jahr gleich',c:'Annuität',v:c.R};
+   return{f:'Annuität = Zinsen + Tilgung',c:`${eur(c.Z)} + ${eur(c.T)}`,v:c.R};
+  case'E':return{f:'Schulden am Ende = Schulden am Anfang − Tilgung',c:`${eur(c.A)} − ${eur(c.T)}`,v:c.E}}}
+
+// ---------- diagnosis ----------
+function diagnose(y,k,v,sol,pr){
+ const c=sol.rows[y-1],{K,p,n}=pr,i=p/100,t=S.type,name=COLS.find(x=>x.k===k).n;
+ const own=kk=>{const x=val(y,kk);return x==null?c[kk]:x};
+ const a=own('A'),z=own('Z'),tt=own('T');
+ const ex=explain(y,k,sol,pr);
+ const how=`${ex.f}: ${ex.c} = ${eur(ex.v)}`;
+ if(near(v,c[k]))return{s:'ok',h:`Jahr ${y}, ${name}: richtig!`,m:''};
+ // value consistent with own previous inputs -> Folgefehler
+ let exp=null;
+ if(k==='A'&&y>1){const pe=val(y-1,'E');exp=pe}
+ if(k==='Z')exp=r2(a*i);
+ if(k==='T'&&t==='annuitaet'&&y<n)exp=r2(sol.Rfix-z);
+ if(k==='R')exp=r2(z+tt);
+ if(k==='E')exp=r2(a-tt);
+ if(exp!=null&&near(v,exp))return{s:'folge',h:`Jahr ${y}, ${name}: richtig gerechnet – aber Folgefehler`,m:`Deine Rechnung stimmt! Eine Zahl, mit der du gerechnet hast, ist aber falsch. Korrigiere zuerst die rot markierten Felder davor. Richtig wäre: ${how}.`};
+ let tip='';
+ if(k==='Z'){
+  if(near(v,a/i))tip='Du hast geteilt. Zinsen bekommst du durch Malnehmen: Schulden × Zinssatz.';
+  else if(near(v,a*p))tip=`Achtung Prozent: ${fmt(p)} % heißt ${fmt(i)} (durch 100 teilen), nicht ${fmt(p)}.`;
+  else if(near(v,a*p/1000))tip=`Komma verrutscht: ${fmt(p)} % = ${fmt(i)}.`;
+  else if(t!=='faellig'&&y>1&&near(v,K*i))tip='Du hast die Zinsen von der ursprünglichen Darlehenshöhe gerechnet. Zinsen zahlst du immer nur auf die Schulden, die am Anfang DIESES Jahres noch da sind.';
+  else if(near(v,r2(a*i)*y))tip='Die Zinsen gelten für ein Jahr – nicht aufaddieren.'}
+ if(k==='T'){
+  if(t==='raten'&&y>1&&near(v,a/n))tip='Nicht die Restschuld durch die Laufzeit teilen – immer die ursprüngliche Darlehenshöhe. Deshalb ist die Tilgung jedes Jahr gleich.';
+  else if(t==='raten'&&near(v,K/(n-1||1)))tip='Teile durch die Laufzeit in Jahren.';
+  else if(t==='annuitaet'&&near(v,sol.Rfix+z))tip='Plus statt Minus: Tilgung = Annuität MINUS Zinsen.';
+  else if(t==='annuitaet'&&near(v,sol.Rfix))tip='Die Annuität ist nicht die Tilgung. Ein Teil davon sind Zinsen – die musst du abziehen.';
+  else if(t==='annuitaet'&&near(v,z))tip='Das sind die Zinsen. Die Tilgung ist der Rest der Annuität: Annuität − Zinsen.';
+  else if(t==='faellig'&&y<n&&v>0)tip='Beim Fälligkeitsdarlehen zahlst du in den Jahren davor nichts zurück – nur Zinsen. Tilgung = 0.';
+  else if(t==='faellig'&&y===n&&near(v,0))tip='Im letzten Jahr wird die ganze Schuld auf einmal zurückgezahlt.'}
+ if(k==='R'){
+  if(near(v,z-tt)||near(v,tt-z))tip='Nicht abziehen: Annuität = Zinsen PLUS Tilgung.';
+  else if(near(v,tt)&&z>0)tip='Du hast die Zinsen vergessen. Annuität = Zinsen + Tilgung.';
+  else if(near(v,z)&&tt>0)tip='Du hast die Tilgung vergessen. Annuität = Zinsen + Tilgung.'}
+ if(k==='E'){
+  if(near(v,a+tt)&&tt>0)tip='Plus statt Minus: Die Schulden werden durch die Tilgung kleiner.';
+  else if(near(v,a-z)&&z>0)tip='Nur die Tilgung verringert die Schulden – die Zinsen nicht. Also: Anfang − Tilgung.';
+  else if(near(v,a-own('R'))&&tt!==own('R'))tip='Nicht die ganze Annuität abziehen, nur den Tilgungsanteil.'}
+ if(k==='A'&&y>1){
+  if(t!=='faellig'&&near(v,K))tip=`Übertrag vergessen: Am Anfang von Jahr ${y} sind nur noch die Schulden vom Ende von Jahr ${y-1} übrig.`;
+  else if(near(v,sol.rows[y-2].A))tip='Du hast den Anfang vom Vorjahr genommen. Nimm die Schulden am ENDE vom Vorjahr.'}
+ return{s:'bad',h:`Jahr ${y}, ${name}: ${fmt(v)} stimmt noch nicht`,m:(tip?tip+' ':'')+`So geht's: ${how}.`}}
+
+// ---------- rendering ----------
+let sol,pr;
+function render(){
+ const T=TYPES[S.type];pr=params();sol=solve(S.type,pr);
+ document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.t===S.type));
+ $('title').textContent=T.name;$('lead').innerHTML=T.lead;
+ $('steps').innerHTML=T.steps.map(s=>`<li>${s}</li>`).join('');
+ const p=P();$('pK').value=p.K;$('pP').value=p.P;$('pN').value=p.N;$('pR').value=p.R;
+ $('annLbl').style.display=S.type==='annuitaet'?'':'none';
+ $('pR').placeholder=S.type==='annuitaet'?'berechnet: '+fmt(annuity(pr.K,pr.p,pr.n)):'';
+
+ let h='<thead><tr><th>Jahr</th>'+COLS.map(c=>`<th data-k="${c.k}">${c.n}</th>`).join('')+'</tr></thead><tbody>';
+ for(let y=1;y<=pr.n;y++){
+  h+=`<tr data-y="${y}"><td>${y}</td>`+COLS.map(c=>`<td><input id="c${y}${c.k}" data-y="${y}" data-k="${c.k}" inputmode="decimal" autocomplete="off" aria-label="Jahr ${y} ${c.n}"></td>`).join('')+'</tr>'}
+ $('tbl').innerHTML=h+'</tbody>';
+ for(let y=1;y<=pr.n;y++)for(const c of COLS){const el=$('c'+y+c.k);el.value=p.cells[y+c.k]??'';mark(el,false)}
+ bars();score();renderFeed();renderTasks();showHow();save()}
+
+function mark(el,talk){
+ const y=+el.dataset.y,k=el.dataset.k,v=parse(el.value);
+ el.classList.remove('ok','bad','folge');
+ if(v==null)return null;
+ const d=diagnose(y,k,v,sol,pr);el.classList.add(d.s);
+ if(talk)say(d.s,d.h,d.m);
+ return d}
+
+function score(){
+ let ok=0,all=pr.n*5,filled=0;
+ for(let y=1;y<=pr.n;y++)for(const c of COLS){const el=$('c'+y+c.k);if(el.value)filled++;if(el.classList.contains('ok'))ok++}
+ $('score').textContent=`${ok} von ${all} richtig`}
+
+function bars(){
+ const max=Math.max(...sol.rows.map(r=>r.R))||1;
+ $('bars').innerHTML=sol.rows.map((r,i)=>`<div class="bar"><span>Jahr ${i+1}</span><div class="t" style="width:${r.R/max*100}%"><div class="z" style="width:${r.Z/r.R*100||0}%"></div><div class="ti" style="width:${r.T/r.R*100||0}%"></div></div><span>${eur(r.R)}</span></div>`).join('');
+ const Zs=r2(sol.rows.reduce((s,r)=>s+r.Z,0));
+ $('totals').innerHTML=`Zinsen insgesamt: <b>${eur(Zs)}</b> · Gesamt zurückgezahlt: <b>${eur(r2(Zs+pr.K))}</b>`+(S.type==='annuitaet'?` · Annuität: <b>${eur(sol.Rfix)}</b>`:'')}
+
+function showHow(revealed){
+ const f=S.focus;
+ document.querySelectorAll('#tbl tr').forEach(tr=>tr.classList.toggle('cur',f&&+tr.dataset.y===f.y));
+ if(!f||f.y>pr.n){$('how').innerHTML=`<h3>Rechenweg</h3><p class="f">Tippe auf ein Feld in der Tabelle – hier erscheint dann, wie du es ausrechnest.</p>`;return}
+ const ex=explain(f.y,f.k,sol,pr),name=COLS.find(c=>c.k===f.k).n;
+ $('how').innerHTML=`<h3>Rechenweg · Jahr ${f.y} · ${esc(name)}</h3><p class="f">${esc(ex.f)}</p><p class="calc">${esc(ex.c)} = <span class="res">${revealed?esc(eur(ex.v)):'?'}</span></p>`+(revealed?'':`<button id="bReveal">Ergebnis zeigen</button>`);
+ $('bReveal')?.addEventListener('click',()=>showHow(true))}
+
+function say(s,h,m){
+ S.feed.unshift({s,h,m});S.feed=S.feed.slice(0,40);renderFeed();save()}
+function renderFeed(){
+ $('feed').innerHTML=S.feed.length?S.feed.map(x=>`<div class="msg ${x.s}"><b>${esc(x.h)}</b>${x.m?`<span class="r">${esc(x.m)}</span>`:''}</div>`).join('')
+ :'<div class="msg ai"><b>Hallo!</b>Fang oben links an. Nach jedem Feld (Enter oder Weitertippen) sage ich dir, ob es stimmt.</div>'}
+
+// ---------- events ----------
+$('tbl').addEventListener('focusin',e=>{const el=e.target;if(el.dataset?.k){S.focus={y:+el.dataset.y,k:el.dataset.k};showHow()}});
+$('tbl').addEventListener('input',e=>{const el=e.target;P().cells[el.dataset.y+el.dataset.k]=el.value;el.classList.remove('ok','bad','folge');save()});
+$('tbl').addEventListener('change',e=>{const el=e.target;if(!el.dataset?.k)return;mark(el,true);
+ // re-check later cells (Folgefehler can change)
+ document.querySelectorAll('#tbl input').forEach(o=>{if(o!==el&&o.value)mark(o,false)});score()});
+$('tbl').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const ins=[...document.querySelectorAll('#tbl input')];const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur()});
+$('tbl').addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;S.focus={y:S.focus?.y||1,k};$('c'+S.focus.y+k)?.focus()});
+
+for(const [id,key] of [['pK','K'],['pP','P'],['pN','N'],['pR','R']])
+ $(id).addEventListener('change',e=>{P()[key]=e.target.value;render()});
+
+$('bCheck').addEventListener('click',()=>{
+ let bad=[],ok=0,folge=0,empty=0;
+ document.querySelectorAll('#tbl input').forEach(el=>{const d=mark(el,false);if(!d)empty++;else if(d.s==='ok')ok++;else if(d.s==='folge')folge++;else bad.push(d)});
+ score();
+ if(!bad.length&&!folge&&!empty)say('ok','Alles richtig!','Super – der ganze Tilgungsplan stimmt.');
+ else{bad.slice(0,3).reverse().forEach(d=>say('bad',d.h,d.m));
+  say(bad.length?'bad':'folge',`Ergebnis: ${ok} richtig, ${bad.length} falsch, ${folge} Folgefehler, ${empty} leer`,bad.length>3?`Ich zeige dir die ersten 3 Fehler. Fang mit dem obersten an.`:'')}});
+
+$('bHint').addEventListener('click',()=>{
+ for(let y=1;y<=pr.n;y++)for(const c of COLS){const el=$('c'+y+c.k);const d=el.value?mark(el,false):null;
+  if(!d||d.s!=='ok'){el.focus();const ex=explain(y,c.k,sol,pr);say('ai',`Nächster Schritt: Jahr ${y}, ${c.n}`,`${ex.f}.\nRechne: ${ex.c} = ?`);return}}
+ say('ok','Fertig!','Alle Felder sind richtig ausgefüllt.')});
+
+$('bSolve').addEventListener('click',()=>{
+ sol.rows.forEach((r,i)=>COLS.forEach(c=>{P().cells[(i+1)+c.k]=fmt(r[c.k])}));
+ say('ai','Lösung eingetragen','Geh die Zeilen mit dem Rechenweg durch: Tippe auf ein Feld, dann siehst du, wie es berechnet wird.');render()});
+
+$('bClear').addEventListener('click',()=>{P().cells={};S.feed=[];render();$('c1A')?.focus()});
+
+const route=()=>{const h=location.hash.slice(1);if(TYPES[h]&&h!==S.type){S.type=h;S.focus=null;render()}};
+addEventListener('hashchange',route);
+
+// ---------- tasks / upload ----------
+function localParse(txt){
+ const t=txt.replace(/\u00a0/g,' '),o={};
+ if(/f[äa]llig/i.test(t))o.art='faellig';else if(/annuit/i.test(t)&&!/annuit[äa]t\s*(berechn|ermittel)/i.test(t))o.art='annuitaet';else if(/rate/i.test(t))o.art='raten';
+ const amt=[...t.matchAll(/(\d{1,3}(?:[.\s]\d{3})+|\d{4,})(?:,\d+)?\s*(?:€|eur)/gi)].map(m=>parse(m[0]));
+ if(amt.length)o.betrag=Math.max(...amt);
+ const pc=t.match(/(\d+(?:,\d+)?)\s*%/);if(pc)o.zinssatz=parse(pc[1]);
+ const yr=t.match(/(\d+)\s*Jahr/i);if(yr)o.laufzeit=+yr[1];
+ const an=t.match(/annuit[äa]t[^\d]{0,25}(\d[\d.\s]*(?:,\d+)?)/i);if(an)o.annuitaet=parse(an[1]);
+ return o}
+
+function applyTask(o){
+ if(!o)return;
+ if(TYPES[o.art]){S.type=o.art;history.replaceState(null,'','#'+o.art)}
+ const p=P();
+ if(o.betrag)p.K=fmt(o.betrag);if(o.zinssatz)p.P=fmt(o.zinssatz);if(o.laufzeit)p.N=String(o.laufzeit);
+ if(S.type==='annuitaet')p.R=o.annuitaet?fmt(o.annuitaet):'';
+ p.cells={};S.focus=null;render();
+ say('ai','Aufgabe übernommen',`${TYPES[S.type].name}: ${eur(params().K)}, ${fmt(params().p)} %, ${params().n} Jahre${S.type==='annuitaet'?`, Annuität ${eur(solve(S.type,params()).Rfix)}`:''}.${o.aufgabe?'\n'+o.aufgabe:''}\nFang mit Jahr 1 an!`)}
+
+$('bText').addEventListener('click',async()=>{
+ const txt=$('taskText').value.trim();if(!txt)return;
+ const o=localParse(txt);
+ const t={id:Date.now(),name:txt.slice(0,60),text:txt,img:null,data:o};
+ S.tasks.unshift(t);S.cur=t.id;applyTask(o)});
+
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(img.width,img.height));const cv=document.createElement('canvas');cv.width=img.width*s;cv.height=img.height*s;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(img.src);res(cv.toDataURL('image/jpeg',.82))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+const toBlob=async d=>(await fetch(d)).blob();
+
+async function addFiles(files){
+ for(const f of files){if(!f.type.startsWith('image/'))continue;
+  try{const img=await shrink(f);const t={id:Date.now()+Math.random(),name:f.name||'Aufgabe',img,text:'',data:null};S.tasks.unshift(t);S.cur=t.id}catch(e){say('bad','Bild konnte nicht geladen werden',String(e.message||e))}}
+ renderTasks();save();
+ const t=S.tasks.find(x=>x.id===S.cur);if(t)readImage(t)}
+$('file').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+const drop=$('drop');
+['dragenter','dragover'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length&&!e.target.closest('input,textarea')){addFiles(fs)}});
+
+function renderTasks(){
+ const cur=S.tasks.find(t=>t.id===S.cur);
+ $('preview').innerHTML=cur?.img?`<img src="${cur.img}" alt="Hochgeladene Aufgabe">`+`<div class="row"><button id="bRead">Mit Claude auslesen</button></div>`:'';
+ $('bRead')?.addEventListener('click',()=>readImage(cur));
+ $('tasks').innerHTML=S.tasks.map(t=>`<div class="task${t.id===S.cur?' on':''}" data-id="${t.id}" role="button" tabindex="0">${t.img?`<img src="${t.img}" alt="">`:'<div class="ph"></div>'}<div><b>${esc(t.name)}</b><small>${t.data&&TYPES[t.data.art]?esc(TYPES[t.data.art].name):'noch nicht ausgelesen'}</small></div><button class="x" data-del="${t.id}" aria-label="Löschen">✕</button></div>`).join('')}
+$('tasks').addEventListener('click',e=>{
+ const del=e.target.closest('[data-del]');
+ if(del){S.tasks=S.tasks.filter(t=>String(t.id)!==del.dataset.del);if(!S.tasks.some(t=>t.id===S.cur))S.cur=null;renderTasks();save();return}
+ const el=e.target.closest('.task');if(!el)return;const t=S.tasks.find(x=>String(x.id)===el.dataset.id);S.cur=t.id;renderTasks();if(t.data)applyTask(t.data);else if(t.img)readImage(t)});
+$('tasks').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.closest('.task')?.click()});
+
+// ---------- Claude ----------
+let sample=null,busy=false;
+const extract=s=>{const m=String(s).match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}};
+async function readImage(t){
+ if(!t?.img)return;
+ if(!sample){say('ai','Bild gespeichert','Auslesen per Claude ist hier gerade nicht verfügbar. Trag die Werte oben bei Darlehenshöhe, Zinssatz und Laufzeit selbst ein – oder füge den Aufgabentext ins Textfeld ein.');return}
+ if(busy)return;busy=true;say('ai','Ich lese die Aufgabe…','');
+ try{
+  const r=await sample(`Auf dem Bild ist eine BWR-Schulaufgabe (Realschule) zu einem Darlehen. Lies sie aus.
+Antworte NUR mit JSON in genau diesem Format:
+{"art":"faellig"|"raten"|"annuitaet"|"unbekannt","betrag":Zahl in Euro,"zinssatz":Zahl in Prozent (z. B. 7.5),"laufzeit":Zahl in Jahren,"annuitaet":Zahl oder null,"aufgabe":"kurze Zusammenfassung der Aufgabenstellung auf Deutsch, max. 2 Sätze"}
+faellig = Fälligkeitsdarlehen, raten = Ratendarlehen (Abzahlungsdarlehen), annuitaet = Annuitätendarlehen. Unbekannte Werte = null.`,{images:[await toBlob(t.img)],modelTier:'default'});
+  const o=extract(r.text);
+  S.feed.shift();
+  if(!o){say('bad','Konnte die Aufgabe nicht lesen','Versuch ein schärferes Foto oder tippe die Zahlen oben ein.');return}
+  t.data=o;t.name=o.aufgabe?o.aufgabe.slice(0,60):t.name;applyTask(o)}
+ catch(e){S.feed.shift();say('bad','Auslesen hat nicht geklappt',e.code==='rate_limited'?'Zu viele Anfragen – bitte kurz warten.':String(e.message||e.code||e))}
+ finally{busy=false}}
+
+function context(){
+ const rows=sol.rows.map((r,i)=>{const y=i+1;return`Jahr ${y}: `+COLS.map(c=>{const v=P().cells[y+c.k];return`${c.n}: Schüler=${v||'leer'}, richtig=${fmt(r[c.k])}`}).join('; ')}).join('\n');
+ return`Darlehensart: ${TYPES[S.type].name}. Darlehenshöhe ${eur(pr.K)}, Zinssatz ${fmt(pr.p)} %, Laufzeit ${pr.n} Jahre${S.type==='annuitaet'?`, Annuität ${eur(sol.Rfix)}`:''}.\nTabelle:\n${rows}`}
+
+let chat=[];
+$('askF').addEventListener('submit',async e=>{
+ e.preventDefault();const q=$('askQ').value.trim();if(!q||busy)return;
+ if(!sample){say('ai','Freie Fragen gerade nicht verfügbar','Nutze „Nächster Schritt“ und den Rechenweg – die funktionieren immer.');return}
+ busy=true;$('askQ').value='';say('folge','Du: '+q,'');say('ai','Assistent','…');
+ const sys=`Du bist ein geduldiger BWR-Nachhilfelehrer für Realschüler (Bayern). Erkläre einfach, kurz (max. 6 Sätze), auf Deutsch, mit konkreten Rechenschritten und den Zahlen aus der Aufgabe. Wenn der Schüler falsche Zahlen hat, sag freundlich, was falsch ist und wie es richtig geht. Verwende kein Markdown, keine Sternchen.\n\nAktueller Stand:\n${context()}`;
+ chat.push({role:'user',content:q});
+ const msgs=[{role:'user',content:sys+'\n\nFrage: '+chat[0].content},...chat.slice(1)];
+ try{const r=await sample(msgs,{cache:false,onText:({text})=>{S.feed[0].m=text;renderFeed()}});
+  S.feed[0].m=r.text;chat.push({role:'assistant',content:r.text});chat=chat.slice(-8);if(chat[0].role!=='user')chat.shift();renderFeed();save()}
+ catch(err){S.feed[0]={s:'bad',h:'Keine Antwort',m:err.code==='rate_limited'?'Zu viele Anfragen – bitte kurz warten.':String(err.message||err.code||err)};chat.pop();renderFeed()}
+ finally{busy=false}});
+
+window.claude?.use?.('sample').then(s=>{sample=s;if(!s)$('aiNote').textContent='Die Prüfung läuft direkt im Tool. Claude-Fragen und Foto-Auslesen sind hier nicht verfügbar – Text einfügen funktioniert trotzdem.'}).catch(()=>{});
+
+// ---------- boot ----------
+const start=d=>{if(d&&d.type)S={...S,...d};const h=location.hash.slice(1);if(TYPES[h])S.type=h;render()};
+window.claude?.hot?.snapshot?.(()=>({type:S.type,p:S.p,feed:S.feed,cur:S.cur}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
