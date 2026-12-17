@@ -208,10 +208,10 @@ const TYPES={
    'Im letzten Jahr wird genau die Restschuld getilgt (wegen Rundung kann die letzte Rate etwas abweichen).']}};
 
 // ---------- state ----------
-const blank=()=>({K:'',P:'',N:'',R:'',cells:{}});
-let S={type:'raten',p:{faellig:blank(),raten:blank(),annuitaet:blank()},tasks:[],cur:null,feed:[],focus:null};
-try{const ls=JSON.parse(localStorage.getItem('bwr-darlehen-2')||'null');if(ls)S={...S,...ls}}catch(e){}
-const save=()=>{try{localStorage.setItem('bwr-darlehen-2',JSON.stringify(S))}catch(e){try{localStorage.setItem('bwr-darlehen-2',JSON.stringify({...S,tasks:S.tasks.map(t=>({...t,img:null}))}))}catch(e2){}}};
+const blank=()=>({K:'90.000',P:'7,5',N:'6',R:'',cells:{}});
+let S={type:'raten',p:{faellig:blank(),raten:blank(),annuitaet:{...blank(),R:'19.174'}},tasks:[],cur:null,feed:[],focus:null};
+try{const ls=JSON.parse(localStorage.getItem('bwr-darlehen-3')||'null');if(ls)S={...S,...ls}}catch(e){}
+const save=()=>{try{localStorage.setItem('bwr-darlehen-3',JSON.stringify(S))}catch(e){try{localStorage.setItem('bwr-darlehen-3',JSON.stringify({...S,tasks:S.tasks.map(t=>({...t,img:null}))}))}catch(e2){}}};
 
 const P=()=>S.p[S.type];
 const params=()=>{const p=P();return{K:parse(p.K)||0,p:parse(p.P)||0,n:Math.max(1,Math.min(40,Math.round(parse(p.N)||1))),R:parse(p.R)}};
