@@ -208,11 +208,10 @@ const TYPES={
    'Im letzten Jahr wird genau die Restschuld getilgt (wegen Rundung kann die letzte Rate etwas abweichen).']}};
 
 // ---------- state ----------
-const blank=()=>({K:'90.000',P:'7,5',N:'6',R:'',cells:{}});
-let S={type:'raten',p:{faellig:blank(),raten:blank(),annuitaet:{...blank(),R:'19.174'}},tasks:[],cur:null,feed:[],focus:null};
-S.p.raten.cells={'1A':'90.000','1Z':'6750','1T':'15.000','1R':'21750','1E':'75.000','2A':'75.000','2Z':'5625'};
-try{const ls=JSON.parse(localStorage.getItem('bwr-darlehen')||'null');if(ls)S={...S,...ls}}catch(e){}
-const save=()=>{try{localStorage.setItem('bwr-darlehen',JSON.stringify(S))}catch(e){try{localStorage.setItem('bwr-darlehen',JSON.stringify({...S,tasks:S.tasks.map(t=>({...t,img:null}))}))}catch(e2){}}};
+const blank=()=>({K:'',P:'',N:'',R:'',cells:{}});
+let S={type:'raten',p:{faellig:blank(),raten:blank(),annuitaet:blank()},tasks:[],cur:null,feed:[],focus:null};
+try{const ls=JSON.parse(localStorage.getItem('bwr-darlehen-2')||'null');if(ls)S={...S,...ls}}catch(e){}
+const save=()=>{try{localStorage.setItem('bwr-darlehen-2',JSON.stringify(S))}catch(e){try{localStorage.setItem('bwr-darlehen-2',JSON.stringify({...S,tasks:S.tasks.map(t=>({...t,img:null}))}))}catch(e2){}}};
 
 const P=()=>S.p[S.type];
 const params=()=>{const p=P();return{K:parse(p.K)||0,p:parse(p.P)||0,n:Math.max(1,Math.min(40,Math.round(parse(p.N)||1))),R:parse(p.R)}};
@@ -306,7 +305,11 @@ function render(){
  $('steps').innerHTML=T.steps.map(s=>`<li>${s}</li>`).join('');
  const p=P();$('pK').value=p.K;$('pP').value=p.P;$('pN').value=p.N;$('pR').value=p.R;
  $('annLbl').style.display=S.type==='annuitaet'?'':'none';
- $('pR').placeholder=S.type==='annuitaet'?'berechnet: '+fmt(annuity(pr.K,pr.p,pr.n)):'';
+ const ready=parse(p.K)>0&&parse(p.P)>0&&parse(p.N)>0;
+ $('pR').placeholder=S.type==='annuitaet'&&ready?'berechnet: '+fmt(annuity(pr.K,pr.p,pr.n)):'wird berechnet';
+ document.querySelectorAll('.tools button:not(#bClear)').forEach(b=>b.disabled=!ready);
+ $('sumBox').hidden=!ready;
+ if(!ready){S.focus=null;$('tbl').innerHTML='<tbody><tr><td style="text-align:center;padding:28px;color:var(--mute)">Trag oben Darlehenshöhe, Zinssatz und Laufzeit ein – dann erscheint deine Tabelle.</td></tr></tbody>';$('score').textContent='';renderFeed();renderTasks();showHow();save();return}
 
  let h='<thead><tr><th>Jahr</th>'+COLS.map(c=>`<th data-k="${c.k}">${c.n}</th>`).join('')+'</tr></thead><tbody>';
  for(let y=1;y<=pr.n;y++){
@@ -337,7 +340,7 @@ function bars(){
 function showHow(revealed){
  const f=S.focus;
  document.querySelectorAll('#tbl tr').forEach(tr=>tr.classList.toggle('cur',f&&+tr.dataset.y===f.y));
- if(!f||f.y>pr.n){$('how').innerHTML=`<h3>Rechenweg</h3><p class="f">Tippe auf ein Feld in der Tabelle – hier erscheint dann, wie du es ausrechnest.</p>`;return}
+ if(!f||f.y>pr.n||!$('c1A')){$('how').innerHTML=`<h3>Rechenweg</h3><p class="f">Tippe auf ein Feld in der Tabelle – hier erscheint dann, wie du es ausrechnest.</p>`;return}
  const ex=explain(f.y,f.k,sol,pr),name=COLS.find(c=>c.k===f.k).n;
  $('how').innerHTML=`<h3>Rechenweg · Jahr ${f.y} · ${esc(name)}</h3><p class="f">${esc(ex.f)}</p><p class="calc">${esc(ex.c)} = <span class="res">${revealed?esc(eur(ex.v)):'?'}</span></p>`+(revealed?'':`<button id="bReveal">Ergebnis zeigen</button>`);
  $('bReveal')?.addEventListener('click',()=>showHow(true))}
